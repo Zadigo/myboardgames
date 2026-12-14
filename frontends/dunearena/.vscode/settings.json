@@ -1,0 +1,10 @@
+{
+    "json.schemas": [
+        {
+            "url": "./imperium.schema.json",
+            "fileMatch": [
+                "**/imperium.json"
+            ]
+        }
+    ]
+}

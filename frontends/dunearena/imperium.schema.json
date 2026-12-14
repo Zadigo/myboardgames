@@ -1,0 +1,126 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "description": "Schema default fields for an imperium card",
+    "$id": "imperium-cards",
+    "type": "array",
+    "items": {
+        "type": "object",
+        "properties": {
+            "id": { 
+                "type": "string",
+                "description": "Unique card ID"
+            },
+            "name": {
+                "type": "string",
+                "description": "The name of the card"
+            },
+            "quantity": {
+                "type": "number",
+                "description": "How many of this card",
+                "minimum": 1,
+                "default": 1
+            },
+            "faction": {
+                "type": "string",
+                "description": "The faction of the Dune character",
+                "enum": [
+                    "BENE_GESSERIT",
+                    "BENE_TLEILAX",
+                    "SPACING_GUILD",
+                    "FREMEN",
+                    "CORRINO",
+                    "THINKING_MACHINES"
+                ]
+            },
+            "house": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "The house from which the Dune character is from",
+                "enum": [
+                    null,
+                    "ATREIDES",
+                    "CORINNO",
+                    "GINAZ",
+                    "HALLECK",
+                    "HARKONNEN",
+                    "METUNI",
+                    "MORITANI",
+                    "NEBIRO",
+                    "RICHESE",
+                    "VERNIUS"
+                ]
+            },
+            "passive_power_en": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "The passive power of the card (EN)",
+                "minLength": 5
+            },
+            "passive_power_fr": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "The passive power of the card (FR)",
+                "minLength": 5
+            },
+            "cost": {
+                "type": "object",
+                "properties": {
+                    "spice": {
+                        "type": "number",
+                        "description": "Spice cost",
+                        "minimum": 0,
+                        "default": 0
+                    },
+                    "solari": {
+                        "type": "number",
+                        "description": "Solari cost",
+                        "minimum": 0,
+                        "default": 0
+                    },
+                    "water": {
+                        "type": "number",
+                        "description": "Water cost",
+                        "minimum": 0,
+                        "default": 0
+                    },
+                    "influence": {
+                        "type": "number",
+                        "description": "Influence cost",
+                        "minimum": 0,
+                        "default": 0
+                    }
+                }
+            },
+            "bonuses": {
+                "type": "object",
+                "properties": {
+                    "combat": {
+                        "type": "number",
+                        "description": "Combat bonus",
+                        "minimum": 0,
+                        "default": 0
+                    },
+                    "influence": {
+                        "type": "number",
+                        "description": "Influence bonus",
+                        "minimum": 0,
+                        "default": 0
+                    }
+                }
+            },
+            "player_id": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "ID of the player that currently owns the card"
+            }
+        }
+    }
+}

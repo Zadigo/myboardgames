@@ -1,0 +1,102 @@
+[
+    {
+        "id": "alia",
+        "name": "Alia Atreides",
+        "quantity": 1,
+        "bonuses": {
+            "combat": 0,
+            "influence": 0
+        },
+        "cost": {
+            "spice": 3,
+            "influence": 0,
+            "solari": 0,
+            "water": 0
+        },
+        "faction": "BENE_GESSERIT",
+        "house": "ATREIDES",
+        "passive_power_fr": "Si vous terminez la partie avec Paul Atreides et Alia Atreides en jeu, prenez 4 points de victoires supplémentaires",
+        "passive_power_en": "If you end with Paul and Alia, get 4 VP",
+        "player_id": null
+    },
+    {
+        "id": "chani",
+        "name": "Chani Kynes",
+        "quantity": 1,
+        "bonuses": {
+            "combat": 0,
+            "influence": 0
+        },
+        "cost": {
+            "spice": 0,
+            "influence": 3,
+            "solari": 0,
+            "water": 2
+        },
+        "faction": "BENE_GESSERIT",
+        "house": "ATREIDES",
+        "passive_power_fr": null,
+        "passive_power_en": null,
+        "player_id": null
+    },
+    {
+        "id": "jessica",
+        "name": "Lady Jessica Atreides",
+        "quantity": 1,
+        "bonuses": {
+            "combat": 0,
+            "influence": 0
+        },
+        "cost": {
+            "spice": 5,
+            "influence": 0,
+            "solari": 0,
+            "water": 3
+        },
+        "faction": "BENE_GESSERIT",
+        "house": null,
+        "passive_power_fr": null,
+        "passive_power_en": null,
+        "player_id": null
+    },
+    {
+        "id": "fish",
+        "name": "Fish Speaker",
+        "quantity": 1,
+        "bonuses": {
+            "combat": 0,
+            "influence": 0
+        },
+        "cost": {
+            "spice": 0,
+            "influence": 3,
+            "solari": 0,
+            "water": 0
+        },
+        "faction": "BENE_GESSERIT",
+        "house": null,
+        "passive_power_fr": null,
+        "passive_power_en": null,
+        "player_id": null
+    },
+    {
+        "id": "honored",
+        "name": "Honored Matres",
+        "quantity": 1,
+        "bonuses": {
+            "combat": 0,
+            "influence": 0
+        },
+        "cost": {
+            "spice": 0,
+            "influence": 8,
+            "solari": 0,
+            "water": 0
+        },
+        "faction": "BENE_GESSERIT",
+        "house": null,
+        "passive_power_fr": "Si vous avez une autre carte Honored Matres en jeu, détruisez là et remplacez-la par celle-ci. Récupérez le jeton de chaîne Honored Matres et donnez-le à un adversaire de votre choix. À chaque attaque  sur vous, il infligera autant de dégâts à une carte de la même famille de l’adversaire. S’il n’y en pas, il devra choisir une carte en jeu de son choix qui prendra les attaques",
+        "passive_power_en": "If you have another Honored Matres, replace it and give the chain token to an opponent of your choice. It will deal damage to the same family. If none, choose another card.",
+        "player_id": null
+    }
+]
