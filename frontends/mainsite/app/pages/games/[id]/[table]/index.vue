@@ -9,6 +9,7 @@
 import FlipGamePage from '~/components/logic/flip/GamePage.vue'
 import KnarrGamePage from '~/components/logic/knarr/GamePage.vue'
 import OriflammeGamePage from '~/components/logic/oriflamme/GamePage.vue'
+import SplendorGamePage from '~/components/logic/splendor/GamePage.vue'
 
 const route = useRoute()
 const query = useUrlSearchParams('history') as { r: string }
@@ -24,6 +25,9 @@ switch (route.params.id) {
     break
   case 'flip-seven':
     activeComponent = FlipGamePage
+    break
+  case 'splendor':
+    activeComponent = SplendorGamePage
     break
 }
 </script>

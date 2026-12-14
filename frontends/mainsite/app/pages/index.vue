@@ -15,5 +15,9 @@
     <u-button to="/games/oriflamme">
       Oriflamme
     </u-button>
+
+    <u-button to="/games/splendor">
+      Splendor
+    </u-button>
   </section>
 </template>

@@ -2,66 +2,13 @@ package wsclient
 
 import (
 	"context"
+	"encoding/json"
 	pb "myboardgames/gen/minimalgame/v1"
 	"myboardgames/minimalgo/internal/grpcclient"
 	"myboardgames/minimalgo/internal/models"
+
+	"github.com/redis/go-redis/v9"
 )
-
-// func authenticationMessage(app *HttpApp, client models.WebsocketClientInterface, message models.BaseWebsocketMessage) {
-// 	switch message.Action {
-// 	case models.PingRpc:
-// 		rpc, ok := app.server.GetGrpcConnections()[message.Rpc]
-// 		if !ok {
-// 			client.GetConn().WriteJSON(models.BaseWebsocketMessage{
-// 				ClientID:   client.GetID(),
-// 				StrMessage: "rpc not found",
-// 			})
-// 			return
-// 		} else {
-// 			rpc.Connect()
-// 			client.GetConn().WriteJSON(models.BaseWebsocketMessage{
-// 				ClientID:   client.GetID(),
-// 				StrMessage: "ok",
-// 			})
-// 		}
-// 	default:
-// 		return
-// 	}
-// }
-
-// func globalGameMessage(app *HttpApp, client models.WebsocketClientInterface, message models.BaseWebsocketMessage) {
-// 	// handle global game messages here
-// }
-
-// // gameRelatedMessage must implement all the related websocket logic to interact with the
-// // logic of the game in the backend
-// func gameRelatedMessage(app *HttpApp, client models.WebsocketClientInterface, message models.BaseWebsocketMessage) {
-// 	// handle game messages here
-// 	switch message.Action {
-// 	case models.CreateTable:
-// 		// Run action
-// 		req := &pb.CreateTableRequest{ClientId: client.GetID()}
-
-// 		conns := app.server.GetGrpcConnections()
-// 		conn, _ := conns[message.Rpc]
-
-// 		err := conn.Invoke(context.Background(), pb.TableService_CreateTable_FullMethodName, req, nil)
-// 		if err != nil {
-// 			client.GetConn().WriteMessage(1, []byte(err.Error()))
-// 		}
-
-// 		client.GetConn().WriteJSON(models.BaseWebsocketMessage{
-// 			ClientID:   client.GetID(),
-// 			StrMessage: "ok",
-// 		})
-
-// 	case models.TableEventStealCard:
-// 		// Run action
-
-// 	default:
-// 		return
-// 	}
-// }
 
 type MessagesInterface interface {
 	Execute(ctx context.Context, client models.WebsocketClientInterface, message *models.BaseWebsocketMessage)
@@ -69,8 +16,9 @@ type MessagesInterface interface {
 }
 
 type BaseMessageBroker struct {
-	app  models.ServerAppInterface
-	next MessagesInterface
+	app     models.ServerAppInterface
+	next    MessagesInterface
+	redisDb *redis.Client
 }
 
 func (b *BaseMessageBroker) setNext(next MessagesInterface) {
@@ -123,10 +71,28 @@ func (a *AuthenticationMessage) Execute(ctx context.Context, client models.Webso
 			}
 		}()
 
+	case models.MustIdentify:
+		_ = &pb.CreateTableRequest{}
+		// handle ping
+	default:
+		a.next.Execute(ctx, client, message)
+	}
+}
+
+type GameRelatedMessage struct {
+	BaseMessageBroker
+}
+
+func (g *GameRelatedMessage) Execute(ctx context.Context, client models.WebsocketClientInterface, message *models.BaseWebsocketMessage) {
+	if g.next == nil {
+		return
+	}
+
+	switch message.Action {
 	case models.CreateTable:
 		// Create a goroutine to not block the read loop
 		go func() {
-			conn, err := a.app.GetGrpcConnection(message.Rpc)
+			conn, err := g.app.GetGrpcConnection(message.Rpc)
 			if tryError(client, err) {
 				return
 			}
@@ -154,24 +120,54 @@ func (a *AuthenticationMessage) Execute(ctx context.Context, client models.Webso
 				return
 			}
 		}()
-	case models.MustIdentify:
-		_ = &pb.CreateTableRequest{}
-		// handle ping
-	default:
-		a.next.Execute(ctx, client, message)
-	}
-}
 
-type GameRelatedMessage struct {
-	BaseMessageBroker
-}
+	case models.JoinTable:
+		go func() {
+			conn, err := g.app.GetGrpcConnection(message.Rpc)
+			if tryError(client, err) {
+				return
+			}
 
-func (g *GameRelatedMessage) Execute(ctx context.Context, client models.WebsocketClientInterface, message *models.BaseWebsocketMessage) {
-	if g.next == nil {
-		return
-	}
+			ctx, cancel := context.WithTimeout(context.Background(), models.WriteTimeout)
+			defer cancel()
 
-	switch message.Action {
+			ctx = grpcclient.WithPlayer(ctx, client.GetID())
+
+			out := new(pb.TableResponse)
+			err = conn.Invoke(ctx, pb.TableService_JoinTable_FullMethodName, &pb.JoinTableRequest{
+				ClientId: client.GetID(),
+				TableId:  message.TableID,
+			}, out)
+			if tryError(client, err) {
+				return
+			}
+
+			go func() {
+				cmd := g.redisDb.Subscribe(ctx, message.Sub)
+				// _, err := cmd.Receive(ctx)
+				// if err != nil {
+				// 	return
+				// }
+
+				events := cmd.Channel()
+
+				for {
+					select {
+					case msg := <-events:
+						wsOut := &pb.TableResponse{}
+						_ = json.Unmarshal([]byte(msg.Payload), wsOut)
+
+						client.WriteJSON(models.BaseWebsocketMessage{
+							Action:       message.Action,
+							EventMessage: wsOut,
+						})
+					case <-ctx.Done():
+						return
+					}
+				}
+			}()
+		}()
+
 	default:
 		g.next.Execute(ctx, client, message)
 	}
@@ -180,7 +176,7 @@ func (g *GameRelatedMessage) Execute(ctx context.Context, client models.Websocke
 // NewMessageBroker creates the chain of message brokers
 // for handling incoming messages
 func NewMessageBroker(app models.ServerAppInterface) MessagesInterface {
-	auth := &AuthenticationMessage{app: app}
+	auth := &AuthenticationMessage{app: app, redisDb: nil}
 
 	game := &GameRelatedMessage{app: app}
 	auth.setNext(game)

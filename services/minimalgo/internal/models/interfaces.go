@@ -3,6 +3,8 @@ package models
 import (
 	"context"
 
+	pb "myboardgames/gen/minimalgame/v1"
+
 	"github.com/gorilla/websocket"
 	"google.golang.org/grpc"
 )
@@ -41,11 +43,14 @@ type ServerAppInterface interface {
 }
 
 type BaseWebsocketMessage struct {
-	Action      string         `json:"action"`
-	Rpc         string         `json:"rpc"`
-	RpcState    string         `json:"rpc_state"`
-	ClientID    string         `json:"client_id"`
-	StrMessage  string         `json:"message"`
-	JsonMessage map[string]any `json:"json_message"`
-	Routing     *Router        `json:"router"`
+	Action       string            `json:"action"`
+	Rpc          string            `json:"rpc"`
+	RpcState     string            `json:"rpc_state"`
+	ClientID     string            `json:"client_id"`
+	TableID      string            `json:"table_id"`
+	StrMessage   string            `json:"message"`
+	JsonMessage  map[string]any    `json:"json_message"`
+	EventMessage *pb.TableResponse `json:"event_message"`
+	Routing      *Router           `json:"router"`
+	Sub          string            `json:"sub"`
 }
